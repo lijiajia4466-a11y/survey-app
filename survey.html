@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>经济片 AI赋能科研范式转型院内调查问卷</title>
+    <style>
+        :root {
+            --color-primary: #2180a8;
+            --color-primary-hover: #1a6580;
+            --color-secondary: rgba(33, 128, 168, 0.08);
+            --color-bg: #f5f5f5;
+            --color-surface: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-secondary: #666;
+            --color-border: #e0e0e0;
+            --color-success: #4caf50;
+            --color-error: #f44336;
+            --space-8: 8px;
+            --space-16: 16px;
+            --space-24: 24px;
+            --radius-base: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            margin: 0;
+            padding: var(--space-16);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--color-surface);
+            border-radius: var(--radius-base);
+            padding: var(--space-24);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: var(--space-24);
+            border-bottom: 2px solid var(--color-primary);
+            padding-bottom: var(--space-16);
+        }
+
+        .header h1 {
+            margin: 0 0 var(--space-8) 0;
+            font-size: 24px;
+            color: var(--color-primary);
+        }
+
+        .preamble {
+            background-color: var(--color-secondary);
+            padding: var(--space-16);
+            border-left: 4px solid var(--color-primary);
+            margin-bottom: var(--space-24);
+            border-radius: var(--radius-base);
+            line-height: 1.8;
+        }
+
+        .preamble p {
+            margin: 0;
+        }
+
+        .progress-container {
+            margin-bottom: var(--space-24);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--color-border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--color-primary);
+            transition: width 0.3s ease;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin: var(--space-24) 0 var(--space-16) 0;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: var(--space-8);
+        }
+
+        .question-group {
+            margin-bottom: var(--space-24);
+            padding: var(--space-16);
+            background-color: #fafafa;
+            border-radius: var(--radius-base);
+            border-left: 3px solid var(--color-primary);
+        }
+
+        .question-label {
+            font-weight: 600;
+            margin-bottom: var(--space-12);
+            display: flex;
+            align-items: center;
+        }
+
+        .question-label span {
+            font-size: 12px;
+            background-color: var(--color-primary);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: var(--space-8);
+            font-weight: 400;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-12);
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            margin-top: 4px;
+            margin-right: var(--space-12);
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            padding: var(--space-8) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(33, 128, 168, 0.1);
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-12);
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            padding: var(--space-12);
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .matrix-table th {
+            background-color: var(--color-secondary);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .matrix-table td:first-child {
+            text-align: left;
+            background-color: #fafafa;
+            font-weight: 500;
+        }
+
+        .button-group {
+            display: flex;
+            gap: var(--space-12);
+            margin-top: var(--space-24);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: var(--space-12) var(--space-24);
+            border: none;
+            border-radius: var(--radius-base);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .error-message {
+            background-color: var(--color-error);
+            color: white;
+            padding: var(--space-12) var(--space-16);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-16);
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            background-color: var(--color-success);
+            color: white;
+            padding: var(--space-12) var(--space-16);
+            border-radius: var(--radius-base);
+            margin-top: var(--space-16);
+            display: none;
+        }
+
+        .admin-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .admin-link a {
+            display: inline-block;
+            background-color: rgba(33, 128, 168, 0.1);
+            color: var(--color-primary);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            text-decoration: none;
+            border: 1px solid var(--color-primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-16);
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI赋能科研范式转型</h1>
+            <p style="margin: 0; color: var(--color-text-secondary); font-size: 14px;">经济片院内调查问卷</p>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div class="preamble">
+            <p><strong>🌟 致亲爱的研究员同仁：</strong></p>
+            <p>感谢您拨冗填写本份问卷。为了更好地理解AI工具如何赋能我们的科研工作，推动研究范式的创新升级，我们诚恳地邀请您分享您在AI使用中的真实经历、痛点与建议。您的每一个回答都将帮助我们优化院内的AI赋能机制，共同探索科研的未来可能。您的参与本身就是对学术进步的贡献。</p>
+        </div>
+
+        <form id="surveyForm">
+            <div class="section-title">A. 基础画像与AI使用分层</div>
+
+            <div class="question-group">
+                <label class="question-label">Q1. 您所在研究所/中心<span>单选</span></label>
+                <div class="options-container">
+                    <label><input type="radio" name="q1" value="经济研究所" required> 经济研究所</label>
+                    <label><input type="radio" name="q1" value="农村发展研究所"> 农村发展研究所</label>
+                    <label><input type="radio" name="q1" value="世界经济研究所"> 世界经济研究所</label>
+                    <label><input type="radio" name="q1" value="财贸研究所"> 财贸研究所</label>
+                    <label><input type="radio" name="q1" value="中国式现代化研究院"> 中国式现代化研究院</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <label class="question-label">Q2. 您的职称<span>单选</span></label>
+                <div class="options-container">
+                    <label><input type="radio" name="q2" value="研究员" required> 研究员</label>
+                    <label><input type="radio" name="q2" value="副研究员"> 副研究员</label>
+                    <label><input type="radio" name="q2" value="助理研究员"> 助理研究员</label>
+                    <label><input type="radio" name="q2" value="管理及其他"> 管理及其他</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <label class="question-label">Q3. 年龄段<span>单选</span></label>
+                <div class="options-container">
+                    <label><input type="radio" name="q3" value="30岁及以下" required> 30岁及以下</label>
+                    <label><input type="radio" name="q3" value="31–40岁"> 31–40岁</label>
+                    <label><input type="radio" name="q3" value="41–50岁"> 41–50岁</label>
+                    <label><input type="radio" name="q3" value="51岁及以上"> 51岁及以上</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <label class="question-label">Q4. 您过去12个月的主要研究工作类型<span>多选(限3)</span></label>
+                <div class="options-container">
+                    <label><input type="checkbox" name="q4" value="计量/模型实证"> 计量/模型实证</label>
+                    <label><input type="checkbox" name="q4" value="政策分析与对策研究"> 政策分析与对策研究</label>
+                    <label><input type="checkbox" name="q4" value="产业研究/行业研究"> 产业研究/行业研究</label>
+                    <label><input type="checkbox" name="q4" value="区域经济/宏观分析"> 区域经济/宏观分析</label>
+                    <label><input type="checkbox" name="q4" value="文献综述与理论研究"> 文献综述与理论研究</label>
+                    <label><input type="checkbox" name="q4" value="数据整理与指标构建"> 数据整理与指标构建</label>
+                    <label><input type="checkbox" name="q4" value="其他"> 其他</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <label class="question-label">Q5. 您在科研工作中使用AI工具的总体水平<span>单选</span></label>
+                <div class="options-container">
+                    <label><input type="radio" name="q5" value="A_深度探索者" required> <strong>A 深度探索者：</strong>已系统使用AI工具，并在课题设计/研究范式上进行探索</label>
+                    <label><input type="radio" name="q5" value="B_工具使用者"> <strong>B 工具使用者：</strong>在写作/检索/改稿等环节稳定使用</label>
+                    <label><input type="radio" name="q5" value="C_初步尝试者"> <strong>C 初步尝试者：</strong>偶尔用，效果不稳定</label>
+                    <label><input type="radio" name="q5" value="D_观望者未使用者"> <strong>D 观望者/未使用者：</strong>几乎不用或暂不考虑</label>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <label class="question-label">Q6. 您过去1个月使用AI工具的频率<span>单选</span></label>
+                <div class="options-container">
+                    <label><input type="radio" name="q6" value="每天" required> 每天</label>
+                    <label><input type="radio" name="q6" value="每周2–3次"> 每周2–3次</label>
+                    <label><input type="radio" name="q6" value="每周1次"> 每周1次</label>
+                    <label><input type="radio" name="q6" value="每月1–2次"> 每月1–2次</label>
+                    <label><input type="radio" name="q6" value="几乎不用"> 几乎不用</label>
+                </div>
+            </div>
+
+            <div class="section-title">B. AI使用现状</div>
+
+            <div class="question-group">
+                <label class="question-label">Q7. 您常用的AI工具/平台<span>多选(限5)</span></label>
+                <div class="options-container">
+                    <label><input type="checkbox" name="q7" value="ChatGPT"> ChatGPT</label>
+                    <label><input type="checkbox" name="q7" value="Claude"> Claude</label>
+                    <label><input type="checkbox" name="q7" value="Gemini等谷歌大模型"> Gemini等谷歌大模型</label>
+                    <label><input type="checkbox" name="q7" value="通义千问"> 通义千问</label>
+                    <label><input type="checkbox" name="q7" value="文心一言"> 文心一言</label>
+                    <label><input type="checkbox" name="q7" value="Kimi"> Kimi</label>
+                    <label><input type="checkbox" name="q7" value="讯飞星火"> 讯飞星火</label>
+                    <label><input type="checkbox" name="q7" value="Perplexity或同类检索式AI"> Perplexity或同类检索式AI</label>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-secondary" onclick="resetForm()">重置</button>
+                <button type="submit" class="btn-primary">提交问卷</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="admin-link">
+        <a href="admin.html" target="_blank">📊 管理员入口</a>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+
+    <script>
+        // Firebase 配置 - 已配置为 wenjuan2 项目
+        const firebaseConfig = {
+            apiKey: "AIzaSyBDrksFomN0jw1bPTaSYuUQp4vT1465F28",
+            authDomain: "wenjuan2.firebaseapp.com",
+            databaseURL: "https://wenjuan2-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "wenjuan2",
+            storageBucket: "wenjuan2.firebasestorage.app",
+            messagingSenderId: "948700652668",
+            appId: "1:948700652668:web:df010d9fd8de0e8b9115f9"
+        };
+
+        // 初始化 Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const form = document.getElementById('surveyForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = {};
+            const formElements = form.querySelectorAll('input, textarea, select');
+            
+            formElements.forEach(element => {
+                if (element.name) {
+                    if (element.type === 'checkbox') {
+                        if (!formData[element.name]) {
+                            formData[element.name] = [];
+                        }
+                        if (element.checked) {
+                            formData[element.name].push(element.value);
+                        }
+                    } else if (element.type === 'radio') {
+                        if (element.checked) {
+                            formData[element.name] = element.value;
+                        }
+                    } else if (element.value) {
+                        formData[element.name] = element.value;
+                    }
+                }
+            });
+            
+            const responseId = 'response_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            
+            try {
+                await db.ref('responses/' + responseId).set({
+                    timestamp: firebase.database.ServerValue.TIMESTAMP,
+                    data: formData
+                });
+
+                const successDiv = document.createElement('div');
+                successDiv.style.cssText = 'background-color: #4caf50; color: white; padding: 16px; border-radius: 8px; margin-bottom: 16px; text-align: center; font-weight: 600;';
+                successDiv.textContent = '✓ 问卷提交成功！感谢您的参与。';
+                document.querySelector('.container').insertBefore(successDiv, document.querySelector('.container').firstChild);
+                form.reset();
+            } catch (error) {
+                errorMessage.textContent = '提交失败：' + error.message;
+                errorMessage.classList.add('show');
+            }
+        });
+
+        function resetForm() {
+            form.reset();
+        }
+    </script>
+</body>
+</html>

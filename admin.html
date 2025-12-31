@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问卷管理后台</title>
+    <style>
+        :root {
+            --color-primary: #2180a8;
+            --color-primary-hover: #1a6580;
+            --color-bg: #f5f5f5;
+            --color-surface: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-secondary: #666;
+            --color-border: #e0e0e0;
+            --color-success: #4caf50;
+            --color-error: #f44336;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            margin: 0;
+            padding: 0;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2180a8 0%, #1a6580 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .login-box h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            text-align: center;
+            color: var(--color-primary);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px 24px;
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .admin-container {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .admin-container.active {
+            display: flex;
+        }
+
+        .header {
+            background: white;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--color-primary);
+        }
+
+        .logout-btn {
+            background-color: var(--color-error);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--color-primary);
+            margin: 0;
+        }
+
+        .analysis-section {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .analysis-section h3 {
+            margin: 0 0 16px 0;
+            font-size: 16px;
+            color: var(--color-primary);
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        tr:hover {
+            background-color: #fafafa;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .comparison-item {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid var(--color-border);
+        }
+
+        .comparison-item .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .export-btn {
+            background-color: var(--color-success);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <h1>问卷管理后台</h1>
+            <p style="text-align: center; color: var(--color-text-secondary); margin: 0 0 24px 0;">AI赋能科研范式转型</p>
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="username" value="admin">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="password" value="admin">
+            </div>
+            <button class="login-btn" onclick="login()">登录</button>
+            <p style="margin-top: 16px; font-size: 12px; text-align: center; color: var(--color-text-secondary);">
+                演示用户名：admin | 密码：admin
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-container" id="adminContainer">
+        <div class="header">
+            <h1>问卷数据看板</h1>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+
+        <div class="main-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 style="margin: 0 0 8px 0; font-size: 14px; color: var(--color-text-secondary);">已收集问卷</h3>
+                    <p class="value" id="totalResponses">0</p>
+                    <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--color-text-secondary);">份</p>
+                </div>
+                <div class="stat-card" style="border-left-color: #ff9800;">
+                    <h3 style="margin: 0 0 8px 0; font-size: 14px; color: var(--color-text-secondary);">今日新增</h3>
+                    <p class="value" id="todayResponses" style="color: #ff9800;">0</p>
+                    <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--color-text-secondary);">份</p>
+                </div>
+                <div class="stat-card" style="border-left-color: #4caf50;">
+                    <h3 style="margin: 0 0 8px 0; font-size: 14px; color: var(--color-text-secondary);">Firebase 同步</h3>
+                    <p class="value" id="syncStatus" style="color: #4caf50;">✓</p>
+                    <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--color-text-secondary);">已连接</p>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>研究所分布 (Q1)</h3>
+                <div style="overflow-x: auto;">
+                    <table id="q1Table">
+                        <thead><tr><th>研究所</th><th>人数</th><th>比例</th></tr></thead>
+                        <tbody><tr><td colspan="3" style="text-align: center; padding: 24px;">加载中...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>职称分布 (Q2)</h3>
+                <div style="overflow-x: auto;">
+                    <table id="q2Table">
+                        <thead><tr><th>职称</th><th>人数</th><th>比例</th></tr></thead>
+                        <tbody><tr><td colspan="3" style="text-align: center; padding: 24px;">加载中...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>AI使用水平 (Q5)</h3>
+                <div style="overflow-x: auto;">
+                    <table id="q5Table">
+                        <thead><tr><th>使用水平</th><th>人数</th><th>比例</th></tr></thead>
+                        <tbody><tr><td colspan="3" style="text-align: center; padding: 24px;">加载中...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>最近提交的问卷</h3>
+                <button class="export-btn" onclick="exportDataAsCSV()">📥 导出为 CSV</button>
+                <div style="overflow-x: auto;">
+                    <table id="dataTable">
+                        <thead><tr><th>时间</th><th>研究所</th><th>职称</th><th>年龄</th><th>AI水平</th></tr></thead>
+                        <tbody><tr><td colspan="5" style="text-align: center; padding: 24px;">加载中...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBDrksFomN0jw1bPTaSYuUQp4vT1465F28",
+            authDomain: "wenjuan2.firebaseapp.com",
+            databaseURL: "https://wenjuan2-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "wenjuan2",
+            storageBucket: "wenjuan2.firebasestorage.app",
+            messagingSenderId: "948700652668",
+            appId: "1:948700652668:web:df010d9fd8de0e8b9115f9"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let allResponses = [];
+        let isLoggedIn = false;
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === 'admin' && password === 'admin') {
+                isLoggedIn = true;
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('adminContainer').classList.add('active');
+                loadData();
+            }
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('adminContainer').classList.remove('active');
+        }
+
+        async function loadData() {
+            try {
+                const snapshot = await db.ref('responses').once('value');
+                allResponses = [];
+
+                snapshot.forEach(child => {
+                    allResponses.push({
+                        timestamp: child.val().timestamp || Date.now(),
+                        data: child.val().data || {}
+                    });
+                });
+
+                allResponses.sort((a, b) => b.timestamp - a.timestamp);
+
+                updateStats();
+                loadTables();
+            } catch (error) {
+                console.error('加载失败:', error);
+                document.getElementById('syncStatus').textContent = '✗';
+            }
+        }
+
+        function updateStats() {
+            const total = allResponses.length;
+            const today = new Date().toDateString();
+            const todayCount = allResponses.filter(r => {
+                return new Date(r.timestamp).toDateString() === today;
+            }).length;
+
+            document.getElementById('totalResponses').textContent = total;
+            document.getElementById('todayResponses').textContent = todayCount;
+        }
+
+        function loadTables() {
+            loadTableData('q1', ['经济研究所', '农村发展研究所', '世界经济研究所', '财贸研究所', '中国式现代化研究院']);
+            loadTableData('q2', ['研究员', '副研究员', '助理研究员', '管理及其他']);
+            loadTableData('q5', {
+                'A_深度探索者': 'A 深度探索者',
+                'B_工具使用者': 'B 工具使用者',
+                'C_初步尝试者': 'C 初步尝试者',
+                'D_观望者未使用者': 'D 观望者/未使用者'
+            });
+            loadDataTable();
+        }
+
+        function loadTableData(qId, options) {
+            const data = {};
+            const optionsArray = Array.isArray(options) ? options : Object.keys(options);
+            
+            optionsArray.forEach(opt => {
+                data[opt] = 0;
+            });
+
+            allResponses.forEach(r => {
+                const value = r.data[qId];
+                if (value && data.hasOwnProperty(value)) {
+                    data[value]++;
+                }
+            });
+
+            let html = '<tbody>';
+            const total = allResponses.length || 1;
+            
+            Object.entries(data)
+                .sort((a, b) => b[1] - a[1])
+                .forEach(([key, count]) => {
+                    const pct = ((count / total) * 100).toFixed(1);
+                    html += `<tr><td>${key}</td><td>${count}</td><td>${pct}%</td></tr>`;
+                });
+
+            html += '</tbody>';
+            document.getElementById(qId + 'Table').innerHTML = '<thead><tr><th>选项</th><th>人数</th><th>比例</th></tr></thead>' + html;
+        }
+
+        function loadDataTable() {
+            const recent = allResponses.slice(0, 20);
+            let html = '<tbody>';
+
+            recent.forEach(r => {
+                const date = new Date(r.timestamp).toLocaleString('zh-CN');
+                html += `<tr><td>${date}</td><td>${r.data.q1 || '-'}</td><td>${r.data.q2 || '-'}</td><td>${r.data.q3 || '-'}</td><td>${(r.data.q5 || '').replace(/_/g, ' ')}</td></tr>`;
+            });
+
+            html += '</tbody>';
+            document.getElementById('dataTable').innerHTML = '<thead><tr><th>时间</th><th>研究所</th><th>职称</th><th>年龄</th><th>AI水平</th></tr></thead>' + html;
+        }
+
+        function exportDataAsCSV() {
+            let csv = '时间,研究所,职称,年龄,AI使用水平,AI使用频率\n';
+
+            allResponses.forEach(r => {
+                const date = new Date(r.timestamp).toLocaleString('zh-CN');
+                csv += `"${date}","${r.data.q1 || ''}","${r.data.q2 || ''}","${r.data.q3 || ''}","${(r.data.q5 || '').replace(/"/g, '""')}","${r.data.q6 || ''}"\\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `survey_data_${new Date().toISOString().split('T')[0]}.csv`);
+            link.click();
+        }
+
+        db.ref('responses').on('value', (snapshot) => {
+            if (isLoggedIn) {
+                loadData();
+            }
+        });
+    </script>
+</body>
+</html>
